@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo phân loại bệnh lý răng</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --panel-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --primary-text: #1e40af;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --accent-text: #047857;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px -4px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Top Header */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .server-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-soft);
+      padding: 6px 10px 6px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+      flex-shrink: 0;
+      transition: 0.2s ease;
+    }
+
+    .status-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    #statusText {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .server-bar input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      width: 185px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .server-bar input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-0.5px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-outline {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      background: var(--panel-soft);
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Notice Banner (Server Offline Status) */
+    .notice-banner {
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      padding: 10px 28px;
+      font-size: 13px;
+      color: var(--warn-text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .notice-banner.hidden {
+      display: none;
+    }
+
+    .notice-banner code {
+      background: #ffffff;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+
+    code {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--primary-text);
+      font-size: 11.5px;
+    }
+
+    /* Main Workspace Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      padding: 22px 28px 32px;
+      max-width: 1620px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      header {
+        padding: 12px 16px;
+      }
+
+      .notice-banner {
+        padding: 10px 16px;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-num {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--panel-2);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--panel);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .mode-tab:not(.active):hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .scan-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .scan-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      padding: 6px 10px;
+    }
+
+    /* Dropzones */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 11px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--panel-soft);
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .dropzone strong {
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Metadata Box */
+    .meta-box {
+      margin-top: 12px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      display: none;
+    }
+
+    .meta-box.active {
+      display: block;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+
+    .meta-key {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .meta-val {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      max-width: 66%;
+      word-break: break-word;
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:hover,
+    input[type="number"]:hover,
+    input[type="text"]:hover {
+      border-color: #94a3b8;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      line-height: 1.45;
+    }
+
+    /* Right Panel: Stage & Results */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1280px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 520px;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      background: #ffffff;
+    }
+
+    .placeholder-text {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 28px 20px;
+      line-height: 1.6;
+    }
+
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 2px 4px;
+      margin-top: 6px;
+    }
+
+    .thumb-item {
+      width: 62px;
+      height: 62px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.72;
+      transition: all 0.15s ease;
+      background: var(--panel);
+    }
+
+    .thumb-item:hover {
+      opacity: 1;
+      border-color: #94a3b8;
+    }
+
+    .thumb-item.active {
+      border-color: var(--primary);
+      opacity: 1;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Prediction Hero Card */
+    .pred-hero {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+
+    .pred-hero .lbl {
+      font-size: 11px;
+      color: var(--accent-text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .pred-hero .val {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 3px 0 4px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .pred-hero .sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Probability Bars */
+    .prob-item {
+      margin-bottom: 11px;
+    }
+
+    .prob-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prob-bar-bg {
+      background: var(--panel-2);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Tables */
+    .det-table-wrap,
+    .class-table-wrap {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+      background: var(--panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 8px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--panel-2);
+    }
+
+    th {
+      background: var(--panel-soft);
+      color: var(--text-secondary);
+      position: sticky;
+      top: 0;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: var(--panel-soft);
+    }
+
+    /* Diagnostic Masks */
+    .masks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .masks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mask-card {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .mask-card img {
+      width: 100%;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .mask-card span {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Badges & Toast */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-pth {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge-joblib {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Demo phân loại bệnh lý răng</h1>
+    </div>
+    <div class="server-bar">
+      <span id="statusDot" class="status-dot"></span>
+      <span id="statusText" style="font-size:12px;font-weight:600;">Chưa kết nối Python Server</span>
+      <input type="text" id="serverUrl" value="http://127.0.0.1:8000" title="Địa chỉ Python Inference Server" />
+      <button class="btn btn-sm btn-outline" onclick="checkHealth(true)">Kết nối</button>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="notice-banner">
+    <div>
+      <strong>Chưa kết nối Python Server:</strong> Để quét danh sách model có sẵn và chạy suy luận <code>.pth</code> /
+      <code>.joblib</code>, hãy chạy lệnh:
+      <code id="cmdText">python server-v2.py</code> và mở <code>http://127.0.0.1:8000</code>
+    </div>
+    <button class="btn btn-sm btn-outline" onclick="copyCmd()">Copy lệnh chạy</button>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT COLUMN: INPUTS & CONFIG -->
+    <div>
+      <!-- STEP 1: MODEL -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">1</span> Chọn mô hình</div>
+          <span id="modelBadge"></span>
+        </div>
+
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab active" id="tabModelWeb" onclick="switchModelSource('web')">📂 Chọn trên
+            Web</button>
+          <button type="button" class="mode-tab" id="tabModelUpload" onclick="switchModelSource('upload')">⬆ Kéo thả
+            file lên</button>
+        </div>
+
+        <!-- Mode A: Select directly from Server Workspace -->
+        <div id="modelWebPane">
+          <div class="scan-row">
+            <input type="text" id="scanDirInput" value="." placeholder="Thư mục quét (VD: . hoặc D:\models)"
+              title="Đường dẫn thư mục chứa file model trên máy" />
+            <button type="button" class="btn btn-sm btn-outline" onclick="scanServerFiles(true)">↻ Quét lại</button>
+          </div>
+          <select id="serverModelSelect" onchange="onSelectServerModel()">
+            <option value="">-- Đang chờ kết nối server để quét model... --</option>
+          </select>
+        </div>
+
+        <!-- Mode B: Drag & Drop Upload -->
+        <div id="modelUploadPane" style="display:none;">
+          <div class="dropzone" id="modelDrop" onclick="document.getElementById('modelInput').click()">
+            <strong>Chọn hoặc kéo thả file mô hình</strong>
+            <p>Hỗ trợ <code>.pth</code> (PyTorch / Faster R-CNN / ResNet) hoặc <code>.joblib</code> (Scikit-learn /
+              OpenCV)</p>
+            <input type="file" id="modelInput" accept=".pth,.pt,.joblib,.pkl" hidden />
+          </div>
+        </div>
+
+        <div id="modelMeta" class="meta-box"></div>
+      </div>
+
+      <!-- STEP 2: PARAMETERS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">2</span> Cấu hình Tiền xử lý &amp; Suy luận</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Chế độ bài toán</label>
+            <select id="taskMode">
+              <option value="auto">Tự động nhận diện từ cấu trúc mô hình</option>
+              <option value="classification">Phân loại ảnh (Classification — ResNet / Joblib)</option>
+              <option value="detection">Phát hiện vật thể (Object Detection — Faster R-CNN)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kích thước ảnh (Img Size)</label>
+            <input type="number" id="imgSize" value="224" min="32" max="2048" />
+          </div>
+          <div class="form-group">
+            <label>Tỷ lệ cắt ROI trung tâm</label>
+            <input type="number" id="cropRatio" value="0.90" step="0.05" min="0.50" max="1.00" />
+          </div>
+          <div class="form-group">
+            <label>Ngưỡng tin cậy Detection: <span id="confVal">0.50</span></label>
+            <input type="range" id="confThresh" min="0.05" max="0.95" step="0.05" value="0.50"
+              oninput="document.getElementById('confVal').textContent=parseFloat(this.value).toFixed(2)" />
+          </div>
+          <div class="form-group">
+            <label>Số lớp Top-K hiển thị</label>
+            <input type="number" id="topK" value="5" min="1" max="20" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showMasks" checked />
+          <span>Hiển thị mặt nạ vùng màu CIELAB (L&lt;60, a&gt;145, b&gt;145 — cho ảnh nha khoa)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: TEST IMAGES & RESULTS -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-num">3</span> Ảnh kiểm thử &amp; Kết quả nhận diện</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-outline" onclick="toggleWebcam()">📷 Webcam</button>
+            <button class="btn btn-sm btn-outline" onclick="document.getElementById('imgInput').click()">📁 Thêm
+              ảnh</button>
+            <button class="btn btn-sm btn-accent" id="runBtn" onclick="runInference()">▶ RUN</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="imgDrop" style="margin-bottom:12px;"
+          onclick="document.getElementById('imgInput').click()">
+          <strong>Kéo thả 1 hoặc nhiều ảnh vào đây để test</strong>
+          <p>Hỗ trợ JPG, PNG, BMP, WEBP • Hoặc dán ảnh trực tiếp bằng <code>Ctrl + V</code></p>
+          <input type="file" id="imgInput" accept="image/*" multiple hidden />
+        </div>
+
+        <div id="webcamBox" style="display:none;margin-bottom:12px;text-align:center;">
+          <video id="webcamVideo" autoplay playsinline
+            style="max-height:260px;border-radius:8px;border:1px solid var(--border);"></video>
+          <div style="margin-top:8px;">
+            <button class="btn btn-sm" onclick="captureWebcam()">📸 Chụp &amp; Nhận diện</button>
+            <button class="btn btn-sm btn-outline" onclick="toggleWebcam()">Đóng Webcam</button>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          <div>
+            <div class="canvas-wrap">
+              <canvas id="previewCanvas" style="display:none;"></canvas>
+              <div id="canvasPlaceholder" class="placeholder-text">
+                Chưa có ảnh kiểm thử.<br />Hãy tải ảnh lên hoặc nhấn <code>Ctrl + V</code> để dán ảnh từ clipboard.
+              </div>
+            </div>
+            <div id="thumbStrip" class="thumb-strip"></div>
+          </div>
+
+          <div>
+            <div id="resultEmpty" class="placeholder-text"
+              style="background:var(--panel-2);border-radius:10px;border:1px solid var(--border);">
+              Kết quả dự đoán (nhãn lớp, xác suất Top-K hoặc danh sách khung tọa độ Bounding Box) sẽ hiển thị tại đây.
+            </div>
+
+            <div id="resultPanel" style="display:none;">
+              <div class="pred-hero">
+                <div class="lbl" id="resTaskLabel">KẾT QUẢ NHẬN DIỆN</div>
+                <div class="val" id="resMainTitle">—</div>
+                <div class="sub" id="resSubInfo">—</div>
+              </div>
+
+              <!-- Classification Probabilities -->
+              <div id="clsResultsBox" style="display:none;">
+                <label style="display:block;margin-bottom:8px;">Phân phối xác suất Top-K</label>
+                <div id="probBars"></div>
+              </div>
+
+              <!-- Detection Table -->
+              <div id="detResultsBox" style="display:none;">
+                <label style="display:block;margin-bottom:4px;">Danh sách đối tượng phát hiện được</label>
+                <div class="det-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Nhãn</th>
+                        <th>Độ tin cậy</th>
+                        <th>Tọa độ [x1, y1, x2, y2]</th>
+                      </tr>
+                    </thead>
+                    <tbody id="detTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OpenCV Diagnostic Masks -->
+        <div id="masksSection"
+          style="display:none;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+          <label style="display:block;color:var(--primary-text);">Trực quan hóa vùng đặc trưng màu CIELAB (Lọc lóa flash
+            L &le; 245)</label>
+          <div class="masks-grid" id="masksGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      serverOnline: false,
+      modelSource: "web",      // "web" | "upload"
+      selectedModelPath: null, // abs_path from server dropdown
+      modelFile: null,
+      modelB64: null,
+      modelInfo: null,
+      classSource: "web",      // "web" | "upload"
+      selectedClassPath: null, // abs_path from server dropdown
+      classFile: null,
+      classB64: null,
+      rawClassMap: {},
+      hasUserClassFile: false,
+      images: [], // { name, dataUrl, b64, imgObj }
+      activeIdx: -1,
+      webcamStream: null
+    };
+
+    const COLORS = [
+      "#ef4444", "#10b981", "#3b82f6", "#f59e0b", "#8b5cf6",
+      "#ec4899", "#14b8a6", "#f97316", "#06b6d4", "#84cc16"
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function copyCmd() {
+      navigator.clipboard.writeText("python server-v2.py");
+      showToast("Đã copy lệnh: python server-v2.py");
+    }
+
+    const DEFAULT_SERVER_URL = "http://127.0.0.1:8000";
+
+    function getServerUrl() {
+      const el = document.getElementById("serverUrl");
+      if (el && el.value) return el.value.replace(/\/+$/, "");
+      if (window.location.protocol.startsWith("http")) return window.location.origin;
+      return DEFAULT_SERVER_URL;
+    }
+
+    function switchModelSource(mode) {
+      state.modelSource = mode;
+      document.getElementById("tabModelWeb").classList.toggle("active", mode === "web");
+      document.getElementById("tabModelUpload").classList.toggle("active", mode === "upload");
+      document.getElementById("modelWebPane").style.display = mode === "web" ? "block" : "none";
+      document.getElementById("modelUploadPane").style.display = mode === "upload" ? "block" : "none";
+    }
+
+    function switchClassSource(mode) {
+      state.classSource = mode;
+      document.getElementById("tabClassWeb").classList.toggle("active", mode === "web");
+      document.getElementById("tabClassUpload").classList.toggle("active", mode === "upload");
+      document.getElementById("classWebPane").style.display = mode === "web" ? "block" : "none";
+      document.getElementById("classUploadPane").style.display = mode === "upload" ? "block" : "none";
+    }
+
+    async function checkHealth(manual = false) {
+      const dot = document.getElementById("statusDot");
+      const txt = document.getElementById("statusText");
+      const banner = document.getElementById("offlineBanner");
+      try {
+        const res = await fetch(getServerUrl() + "/health");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.serverOnline = true;
+        if (dot) dot.classList.add("online");
+        if (txt) txt.textContent = `Đã kết nối (${data.device || "CPU"})`;
+        if (banner) banner.classList.add("hidden");
+        if (manual) showToast("Kết nối thành công tới Python Inference Server!");
+        await scanServerFiles(false);
+      } catch (e) {
+        state.serverOnline = false;
+        if (dot) dot.classList.remove("online");
+        if (txt) txt.textContent = "Chưa kết nối Python Server";
+        if (banner) banner.classList.remove("hidden");
+        document.getElementById("serverModelSelect").innerHTML =
+          `<option value="">-- Hãy bật python server-v2.py để tự động nạp danh sách model --</option>`;
+      }
+    }
+
+    async function scanServerFiles(notify = false) {
+      if (!state.serverOnline) {
+        await checkHealth(false);
+        if (!state.serverOnline) return;
+      }
+      const scanDir = document.getElementById("scanDirInput").value.trim() || ".";
+      try {
+        const res = await fetch(getServerUrl() + "/list_models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scan_dir: scanDir })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        const modelSel = document.getElementById("serverModelSelect");
+        const prevModel = state.selectedModelPath;
+        const models = data.models || [];
+
+        if (models.length === 0) {
+          modelSel.innerHTML = `<option value="">-- Không tìm thấy file .pth / .joblib nào trong thư mục này --</option>`;
+        } else {
+          modelSel.innerHTML =
+            `<option value="">-- Chọn 1 trong ${models.length} mô hình tìm thấy (${models.length} file) --</option>` +
+            models.map(m =>
+              `<option value="${escapeHtml(m.abs_path)}">${escapeHtml(m.rel_path)} (${m.size_mb} MB)</option>`
+            ).join("");
+          if (prevModel && models.some(m => m.abs_path === prevModel)) {
+            modelSel.value = prevModel;
+          }
+        }
+
+        const scanHint = document.getElementById("modelScanHint");
+        if (scanHint) {
+          scanHint.innerHTML =
+            `Đang quét: <code>${escapeHtml(data.scan_dir)}</code> • Tìm thấy <strong>${models.length}</strong> model`;
+        }
+
+        const classSel = document.getElementById("serverClassSelect");
+        if (classSel) {
+          const prevClass = state.selectedClassPath;
+          const cfiles = data.classid_files || [];
+          classSel.innerHTML =
+            `<option value="">-- Dùng nhãn nhúng trong model (hoặc chọn file bên dưới: ${cfiles.length} file) --</option>` +
+            cfiles.map(c =>
+              `<option value="${escapeHtml(c.abs_path)}">${escapeHtml(c.rel_path)} (${c.size_kb} KB)</option>`
+            ).join("");
+          if (prevClass && cfiles.some(c => c.abs_path === prevClass)) {
+            classSel.value = prevClass;
+          }
+        }
+
+        if (notify) showToast(`Đã quét xong: tìm thấy ${models.length} model.`);
+      } catch (err) {
+        showToast("Lỗi quét thư mục: " + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyModelMetadata(displayName, sizeLabel, info) {
+      state.modelInfo = info;
+      const ext = displayName.split(".").pop().toLowerCase();
+      const badge = document.getElementById("modelBadge");
+      badge.innerHTML = (ext === "joblib" || ext === "pkl")
+        ? `<span class="badge badge-joblib">.JOBLIB</span>`
+        : `<span class="badge badge-pth">.PTH</span>`;
+
+      const metaBox = document.getElementById("modelMeta");
+      metaBox.classList.add("active");
+
+      let rows = `
+      <div class="meta-row"><span class="meta-key">Mô hình:</span><span class="meta-val">${escapeHtml(displayName)}</span></div>
+      ${sizeLabel ? `<div class="meta-row"><span class="meta-key">Dung lượng:</span><span class="meta-val">${sizeLabel}</span></div>` : ""}
+      <div class="meta-row"><span class="meta-key">Bài toán:</span><span class="meta-val">${escapeHtml(info.task_type)}</span></div>
+      <div class="meta-row"><span class="meta-key">Kiến trúc:</span><span class="meta-val">${escapeHtml(info.arch)}</span></div>
+      <div class="meta-row"><span class="meta-key">Số lớp đầu ra:</span><span class="meta-val">${info.num_classes || "Tự động"}</span></div>
+    `;
+
+      if (info.img_size) document.getElementById("imgSize").value = info.img_size;
+      if (info.crop_ratio !== undefined && info.crop_ratio !== null) {
+        document.getElementById("cropRatio").value = info.crop_ratio;
+      }
+      if (info.task_type === "detection") {
+        document.getElementById("taskMode").value = "detection";
+        if (!info.crop_ratio) document.getElementById("cropRatio").value = "1.00";
+        if (!info.img_size) document.getElementById("imgSize").value = "640";
+      } else if (info.task_type === "classification") {
+        document.getElementById("taskMode").value = "classification";
+      }
+
+      if (info.classes && info.classes.length && !state.hasUserClassFile) {
+        const map = {};
+        info.classes.forEach((c, idx) => { map[idx] = c; });
+        state.rawClassMap = map;
+        refreshClassTable();
+        rows += `<div class="meta-row"><span class="meta-key">Nhãn nhúng sẵn:</span><span class="meta-val">Đã nạp ${info.classes.length} lớp từ mô hình</span></div>`;
+      }
+      metaBox.innerHTML = rows;
+    }
+
+    // 1A. Select Model directly from Web Dropdown
+    async function onSelectServerModel() {
+      const sel = document.getElementById("serverModelSelect");
+      const absPath = sel.value;
+      state.selectedModelPath = absPath || null;
+      if (!absPath) return;
+
+      const labelText = sel.options[sel.selectedIndex]?.text || absPath;
+      const metaBox = document.getElementById("modelMeta");
+      metaBox.classList.add("active");
+      metaBox.innerHTML = `
+      <div class="meta-row"><span class="meta-key">Đang nạp:</span><span class="meta-val">${escapeHtml(labelText)}</span></div>
+      <div class="meta-row"><span class="meta-key">Trạng thái:</span><span class="meta-val">Đang đọc cấu trúc từ ổ đĩa...</span></div>
+    `;
+
+      try {
+        const res = await fetch(getServerUrl() + "/inspect_model", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model_path: absPath })
+        });
+        const info = await res.json();
+        if (info.error) throw new Error(info.error);
+
+        const fileName = absPath.split(/[\\/]/).pop();
+        applyModelMetadata(fileName, "", info);
+        showToast(`Đã chọn mô hình: ${fileName}`);
+
+        // Tự động chạy suy luận nếu đang có ảnh trên màn hình
+        if (state.activeIdx >= 0 && state.images[state.activeIdx]) {
+          runInference();
+        }
+      } catch (err) {
+        metaBox.innerHTML = `<div class="meta-row"><span class="meta-key">Lỗi đọc model:</span><span class="meta-val" style="color:var(--danger);">${escapeHtml(err.message)}</span></div>`;
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setupDropzone(zoneId, inputId, handler) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("dragover"); });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        if (e.dataTransfer.files.length) handler(e.dataTransfer.files);
+      });
+      input.addEventListener("change", () => {
+        if (input.files.length) handler(input.files);
+      });
+    }
+
+    // 1B. Handle Model Upload (Drag & Drop fallback)
+    setupDropzone("modelDrop", "modelInput", async (files) => {
+      const file = files[0];
+      state.modelFile = file;
+      state.selectedModelPath = null;
+      const sizeStr = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+      const metaBox = document.getElementById("modelMeta");
+      metaBox.classList.add("active");
+      metaBox.innerHTML = `
+      <div class="meta-row"><span class="meta-key">Tên file:</span><span class="meta-val">${escapeHtml(file.name)}</span></div>
+      <div class="meta-row"><span class="meta-key">Dung lượng:</span><span class="meta-val">${sizeStr}</span></div>
+      <div class="meta-row"><span class="meta-key">Trạng thái:</span><span class="meta-val">Đang đọc cấu trúc...</span></div>
+    `;
+
+      state.modelB64 = await fileToBase64(file);
+
+      if (!state.serverOnline) await checkHealth(false);
+      if (state.serverOnline) {
+        try {
+          const res = await fetch(getServerUrl() + "/inspect_model", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_b64: state.modelB64, model_filename: file.name })
+          });
+          const info = await res.json();
+          if (info.error) throw new Error(info.error);
+          applyModelMetadata(file.name, sizeStr, info);
+          showToast("Đã nạp thông tin mô hình thành công!");
+          if (state.activeIdx >= 0 && state.images[state.activeIdx]) runInference();
+        } catch (err) {
+          metaBox.innerHTML += `<div class="meta-row"><span class="meta-key">Lỗi đọc:</span><span class="meta-val" style="color:var(--danger);">${escapeHtml(err.message)}</span></div>`;
+        }
+      }
+    });
+
+    // 2A. Select ClassID from Web Dropdown
+    async function onSelectServerClass() {
+      const sel = document.getElementById("serverClassSelect");
+      const absPath = sel.value;
+      state.selectedClassPath = absPath || null;
+
+      if (!absPath) {
+        state.hasUserClassFile = false;
+        if (state.modelInfo?.classes?.length) {
+          const map = {};
+          state.modelInfo.classes.forEach((c, idx) => { map[idx] = c; });
+          state.rawClassMap = map;
+        } else {
+          state.rawClassMap = {};
+        }
+        refreshClassTable();
+        return;
+      }
+
+      try {
+        const res = await fetch(getServerUrl() + "/parse_classid", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ classid_path: absPath })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        state.rawClassMap = data.class_map;
+        state.hasUserClassFile = true;
+        refreshClassTable();
+        showToast(`Đã nạp ${Object.keys(state.rawClassMap).length} lớp từ file ClassID!`);
+        if (state.activeIdx >= 0 && state.images[state.activeIdx]) runInference();
+      } catch (err) {
+        showToast("Lỗi đọc file ClassID: " + err.message);
+      }
+    }
+
+    // 2B. Handle ClassID Upload
+    function parseTextClassFile(text, filename) {
+      const ext = filename.split(".").pop().toLowerCase();
+      const map = {};
+      if (ext === "json") {
+        const obj = JSON.parse(text);
+        if (Array.isArray(obj)) obj.forEach((v, i) => { map[i] = String(v); });
+        else Object.entries(obj).forEach(([k, v]) => { map[parseInt(k, 10)] = String(v); });
+      } else if (ext === "yaml" || ext === "yml") {
+        const match = text.match(/names\s*:\s*\[([^\]]+)\]/s);
+        if (match) {
+          const items = match[1].split(",").map(s => s.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean);
+          items.forEach((v, i) => { map[i] = v; });
+        } else {
+          const lines = text.split(/\r?\n/);
+          let inNames = false, idx = 0;
+          for (const line of lines) {
+            if (/^names\s*:/.test(line.trim())) { inNames = true; continue; }
+            if (inNames) {
+              const mList = line.match(/^\s*-\s*(.+)$/);
+              const mDict = line.match(/^\s*(\d+)\s*:\s*(.+)$/);
+              if (mList) map[idx++] = mList[1].trim().replace(/^['"]|['"]$/g, "");
+              else if (mDict) map[parseInt(mDict[1], 10)] = mDict[2].trim().replace(/^['"]|['"]$/g, "");
+              else if (line.trim() && !line.startsWith(" ")) break;
+            }
+          }
+        }
+      } else if (ext === "csv") {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        lines.forEach((line, i) => {
+          const cols = line.split(",").map(c => c.trim().replace(/^['"]|['"]$/g, ""));
+          if (i === 0 && isNaN(Number(cols[0])) && cols.length > 1) return;
+          if (cols.length >= 2 && !isNaN(Number(cols[0]))) map[parseInt(cols[0], 10)] = cols[cols.length - 1];
+          else map[Object.keys(map).length] = cols[0];
+        });
+      } else {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        lines.forEach((line) => {
+          const m = line.trim().match(/^(\d+)\s+(.+)$/);
+          if (m) map[parseInt(m[1], 10)] = m[2].trim();
+          else map[Object.keys(map).length] = line.trim();
+        });
+      }
+      return map;
+    }
+
+    function getEffectiveClassMap() {
+      const prepend = Boolean(document.getElementById("prependBg")?.checked);
+      const out = {};
+      const entries = Object.entries(state.rawClassMap).sort((a, b) => Number(a[0]) - Number(b[0]));
+      if (prepend) {
+        out[0] = "__background__";
+        entries.forEach(([k, v]) => { out[Number(k) + 1] = v; });
+      } else {
+        entries.forEach(([k, v]) => { out[Number(k)] = v; });
+      }
+      return out;
+    }
+
+    function refreshClassTable() {
+      const badge = document.getElementById("classCountBadge");
+      const wrap = document.getElementById("classTableWrap");
+      const tbody = document.getElementById("classTableBody");
+      if (!badge || !wrap || !tbody) return;
+      const eff = getEffectiveClassMap();
+      const entries = Object.entries(eff).sort((a, b) => Number(a[0]) - Number(b[0]));
+      badge.textContent = `${entries.length} lớp`;
+      if (!entries.length) {
+        wrap.style.display = "none";
+        return;
+      }
+      wrap.style.display = "block";
+      tbody.innerHTML = entries.map(([id, name]) =>
+        `<tr><td><code>${id}</code></td><td>${escapeHtml(name)}</td></tr>`
+      ).join("");
+    }
+
+    // 3. Handle Test Images & Clipboard Paste
+    function addImageFiles(fileList) {
+      Array.from(fileList).forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            state.images.push({
+              name: file.name || "clipboard.png",
+              dataUrl,
+              b64: dataUrl.split(",")[1],
+              imgObj: img
+            });
+            selectImage(state.images.length - 1);
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    setupDropzone("imgDrop", "imgInput", addImageFiles);
+
+    document.addEventListener("paste", e => {
+      const items = e.clipboardData?.items || [];
+      const files = [];
+      for (const it of items) {
+        if (it.type.startsWith("image/")) files.push(it.getAsFile());
+      }
+      if (files.length) addImageFiles(files);
+    });
+
+    function renderThumbnails() {
+      const strip = document.getElementById("thumbStrip");
+      strip.innerHTML = state.images.map((item, i) =>
+        `<img src="${item.dataUrl}" class="thumb-item ${i === state.activeIdx ? 'active' : ''}"
+            title="${escapeHtml(item.name)}" onclick="selectImage(${i})" />`
+      ).join("");
+    }
+
+    function drawCanvas(imgObj, detections = []) {
+      const canvas = document.getElementById("previewCanvas");
+      const placeholder = document.getElementById("canvasPlaceholder");
+      canvas.style.display = "block";
+      placeholder.style.display = "none";
+
+      canvas.width = imgObj.naturalWidth;
+      canvas.height = imgObj.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(imgObj, 0, 0);
+
+      const lineW = Math.max(2, Math.round(canvas.width / 280));
+      const fontSize = Math.max(13, Math.round(canvas.width / 45));
+      ctx.font = `bold ${fontSize}px sans-serif`;
+
+      detections.forEach((det) => {
+        const [x1, y1, x2, y2] = det.box;
+        const color = COLORS[det.class_id % COLORS.length];
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineW;
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+        const label = `${det.class_name} ${(det.score * 100).toFixed(1)}%`;
+        const textW = ctx.measureText(label).width;
+        const pad = 4;
+        const boxH = fontSize + pad * 2;
+        const labelY = y1 - boxH >= 0 ? y1 - boxH : y1;
+
+        ctx.fillStyle = color;
+        ctx.fillRect(x1, labelY, textW + pad * 2, boxH);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(label, x1 + pad, labelY + fontSize);
+      });
+    }
+
+    function hasActiveModel() {
+      return (state.modelSource === "web" && !!state.selectedModelPath) ||
+        (state.modelSource === "upload" && !!state.modelB64);
+    }
+
+    function selectImage(idx) {
+      state.activeIdx = idx;
+      renderThumbnails();
+      drawCanvas(state.images[idx].imgObj, []);
+      if (hasActiveModel() && state.serverOnline) {
+        runInference();
+      }
+    }
+
+    // Webcam
+    async function toggleWebcam() {
+      const box = document.getElementById("webcamBox");
+      const video = document.getElementById("webcamVideo");
+      if (state.webcamStream) {
+        state.webcamStream.getTracks().forEach(t => t.stop());
+        state.webcamStream = null;
+        box.style.display = "none";
+        return;
+      }
+      try {
+        state.webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = state.webcamStream;
+        box.style.display = "block";
+      } catch (e) {
+        showToast("Không mở được webcam: " + e.message);
+      }
+    }
+
+    function captureWebcam() {
+      const video = document.getElementById("webcamVideo");
+      const c = document.createElement("canvas");
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext("2d").drawImage(video, 0, 0);
+      const dataUrl = c.toDataURL("image/jpeg", 0.92);
+      const img = new Image();
+      img.onload = () => {
+        state.images.push({
+          name: `webcam_${Date.now()}.jpg`,
+          dataUrl,
+          b64: dataUrl.split(",")[1],
+          imgObj: img
+        });
+        selectImage(state.images.length - 1);
+      };
+      img.src = dataUrl;
+    }
+
+    // 4. Run Inference
+    async function runInference() {
+      if (!hasActiveModel()) {
+        showToast("Vui lòng chọn mô hình từ danh sách trên Web (hoặc kéo thả file) ở Bước 1!");
+        return;
+      }
+      if (state.activeIdx < 0 || !state.images[state.activeIdx]) {
+        showToast("Vui lòng chọn hoặc dán ít nhất 1 ảnh kiểm thử!");
+        return;
+      }
+      if (!state.serverOnline) await checkHealth(false);
+      if (!state.serverOnline) {
+        showToast("Chưa kết nối được server! Hãy chạy: python server-v2.py");
+        return;
+      }
+
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang suy luận...";
+
+      const activeImg = state.images[state.activeIdx];
+      const payload = {
+        model_path: state.modelSource === "web" ? state.selectedModelPath : null,
+        model_b64: state.modelSource === "upload" ? state.modelB64 : null,
+        model_filename: state.modelFile ? state.modelFile.name : null,
+        class_map: getEffectiveClassMap(),
+        classid_path: state.classSource === "web" ? state.selectedClassPath : null,
+        classid_b64: state.classSource === "upload" ? state.classB64 : null,
+        classid_filename: state.classFile ? state.classFile.name : null,
+        prepend_bg: Boolean(document.getElementById("prependBg")?.checked),
+        image_b64: activeImg.b64,
+        task_mode: document.getElementById("taskMode").value,
+        img_size: parseInt(document.getElementById("imgSize").value, 10) || 224,
+        crop_ratio: parseFloat(document.getElementById("cropRatio").value) || 0.90,
+        conf_thresh: parseFloat(document.getElementById("confThresh").value) || 0.50,
+        top_k: parseInt(document.getElementById("topK").value, 10) || 5,
+        show_masks: document.getElementById("showMasks").checked
+      };
+
+      try {
+        const res = await fetch(getServerUrl() + "/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const out = await res.json();
+        if (out.error) throw new Error(out.error);
+
+        document.getElementById("resultEmpty").style.display = "none";
+        document.getElementById("resultPanel").style.display = "block";
+
+        if (out.task_type === "detection") {
+          drawCanvas(activeImg.imgObj, out.detections || []);
+          document.getElementById("resTaskLabel").textContent = "OBJECT DETECTION (FASTER R-CNN)";
+          const count = (out.detections || []).length;
+          document.getElementById("resMainTitle").textContent = count > 0
+            ? `Phát hiện ${count} đối tượng`
+            : "Không phát hiện đối tượng nào vượt ngưỡng";
+          document.getElementById("resSubInfo").textContent =
+            `Thời gian suy luận: ${out.latency_ms} ms | Ngưỡng tin cậy: ${(payload.conf_thresh * 100).toFixed(0)}%`;
+
+          document.getElementById("clsResultsBox").style.display = "none";
+          document.getElementById("detResultsBox").style.display = "block";
+          const tbody = document.getElementById("detTableBody");
+          tbody.innerHTML = (out.detections || []).map((d, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(d.class_name)}</strong> <span style="color:var(--muted);">(ID ${d.class_id})</span></td>
+            <td style="color:var(--accent-text);font-weight:700;">${(d.score * 100).toFixed(2)}%</td>
+            <td><code>[${d.box.map(v => Math.round(v)).join(", ")}]</code></td>
+          </tr>
+        `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Thử hạ thanh trượt ngưỡng tin cậy xuống thấp hơn</td></tr>`;
+        } else {
+          drawCanvas(activeImg.imgObj, []);
+          const preds = out.predictions || [];
+          const top1 = preds[0] || { class_name: "N/A", score: 0, class_id: -1 };
+          document.getElementById("resTaskLabel").textContent = `CLASSIFICATION (${out.arch || "MODEL"})`;
+          document.getElementById("resMainTitle").textContent = `${top1.class_name}`;
+          document.getElementById("resSubInfo").textContent =
+            `Độ tin cậy: ${(top1.score * 100).toFixed(2)}% | ID: ${top1.class_id} | Thời gian: ${out.latency_ms} ms`;
+
+          document.getElementById("detResultsBox").style.display = "none";
+          document.getElementById("clsResultsBox").style.display = "block";
+          document.getElementById("probBars").innerHTML = preds.map(p => `
+          <div class="prob-item">
+            <div class="prob-top">
+              <span><strong>${escapeHtml(p.class_name)}</strong> <span style="color:var(--muted);">(ID ${p.class_id})</span></span>
+              <span style="font-weight:700;color:var(--primary);">${(p.score * 100).toFixed(2)}%</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div class="prob-bar-fill" style="width:${Math.min(100, Math.max(1, p.score * 100))}%"></div>
+            </div>
+          </div>
+        `).join("");
+        }
+
+        const masksSec = document.getElementById("masksSection");
+        if (out.masks && out.masks.length) {
+          masksSec.style.display = "block";
+          document.getElementById("masksGrid").innerHTML = out.masks.map(m => `
+          <div class="mask-card">
+            <img src="data:image/png;base64,${m.b64}" alt="${escapeHtml(m.title)}" />
+            <span>${escapeHtml(m.title)}</span>
+          </div>
+        `).join("");
+        } else {
+          masksSec.style.display = "none";
+        }
+      } catch (err) {
+        showToast("Lỗi suy luận: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ RUN";
+      }
+    }
+
+    // Enter key in scanDirInput triggers re-scan
+    document.getElementById("scanDirInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") scanServerFiles(true);
+    });
+
+    // Auto-connect and auto-scan models on load
+    checkHealth(false);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+Best params: {'kernel': 'rbf', 'C': 10.0, 'gamma': 0.005, 'val_f1': 0.8931}
+
+                               precision    recall  f1-score   support
+
+                       Caries     0.8165    0.8852    0.8495       357
+                   Gingivitis     0.9347    0.9463    0.9405       242
+                   Hypodontia     0.9657    0.9185    0.9415       184
+                  Mouth Ulcer     0.9011    0.8822    0.8915       382
+Tooth_discoloration_augmented     0.8378    0.7891    0.8127       275
+
+                     accuracy                         0.8806      1440
+                    macro avg     0.8912    0.8842    0.8871      1440
+                 weighted avg     0.8819    0.8806    0.8807      1440

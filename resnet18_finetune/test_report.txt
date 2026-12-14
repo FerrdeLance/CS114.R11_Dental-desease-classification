@@ -1,0 +1,11 @@
+                               precision    recall  f1-score   support
+
+                       Caries     0.9779    0.9916    0.9847       357
+                   Gingivitis     0.9793    0.9793    0.9793       242
+                   Hypodontia     1.0000    0.9674    0.9834       184
+                  Mouth Ulcer     0.9922    1.0000    0.9961       382
+Tooth_discoloration_augmented     0.9890    0.9818    0.9854       275
+
+                     accuracy                         0.9868      1440
+                    macro avg     0.9877    0.9840    0.9858      1440
+                 weighted avg     0.9869    0.9868    0.9868      1440
