@@ -11,7 +11,7 @@ Dự án xây dựng quy trình **Supervised Classification** (phân loại đa 
 | :--- | :--- | :--- |
 | **Bùi Thiên Long** | 24520994 | Khoa Khoa học Máy tính, UIT – ĐHQG-HCM |
 | **Nguyễn Đức Bảo Long** | 24521003 | Khoa Khoa học Máy tính, UIT – ĐHQG-HCM |
-
+| **Lại Trọng Nghĩa** | 24521142 | Khoa Khoa học Máy tính, UIT – ĐHQG-HCM |
 ---
 
 ## Bộ dữ liệu & Quy trình Tiền xử lý
@@ -34,7 +34,6 @@ Dự án xây dựng quy trình **Supervised Classification** (phân loại đa 
 ## Phương pháp & Kết quả Thực nghiệm
 
 ### 1. Các hướng tiếp cận
-* **Baseline (OpenCV Color-Only):** Phân loại đối chứng bằng `NearestCentroid` chỉ sử dụng 101 đặc trưng màu sắc.
 * **Handcrafted Features (273 chiều) + KNN / SVM:** Trích xuất thủ công **101** đặc trưng màu sắc (HSV, CIELAB kèm khử điểm lóa flash $L^* > 245$), **144** đặc trưng hình dạng (**HOG**), **18** đặc trưng độ nhám bề mặt (**Uniform LBP**) và **10** đặc trưng kết cấu (**GLCM Haralick**) sau bước tăng tương phản cục bộ **CLAHE**.
 * **Custom CNN (Scratch):** Mạng tích chập tự xây gồm **4 Conv Blocks** (`Conv2d` + `BatchNorm2d` + `ReLU` + `MaxPool2d`) kết hợp **Global Average Pooling (GAP)** ($\sim 1{,}21\text{M}$ tham số), khởi tạo trọng số **Kaiming He**, tối ưu bằng **AdamW**, **Cosine Annealing**, **Dropout** hai tầng và **Label Smoothing**.
 * **ResNet18 (Transfer Learning):** Tinh chỉnh hai giai đoạn (**Two-stage Fine-tuning**) từ trọng số tiền huấn luyện ImageNet với `WeightedRandomSampler`, Differential Learning Rates, Gradient Clipping và Label Smoothing.
@@ -63,7 +62,6 @@ CS114.R11_Dental-desease-classification/
     ├── resnet18_finetune/          # Trọng số & cấu hình ResNet18 Fine-tuned
     ├── svm_handcrafted/            # Mô hình SVM & bộ chuẩn hóa StandardScaler
     ├── knn_handcrafted/            # Mô hình KNN & bộ chuẩn hóa StandardScaler
-    └── opencv_color_only/          # Mô hình đối chứng OpenCV NearestCentroid
 ```
 
 ---
